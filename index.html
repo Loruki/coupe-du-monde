@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b6e4f">
-<title>Coupe du Monde — ce que disent les chiffres</title>
+<title>Coupe du Monde 2026 — pronostiquer avec la tête</title>
 <style>
   :root{
     --green:#0b6e4f; --green2:#14a06f; --ink:#0e1726; --muted:#5b6776;
     --bg:#f4f7f5; --card:#ffffff; --line:#e6ebe8; --accent:#ff5a3c; --gold:#f4b740;
+    --blue:#2563eb;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -54,13 +55,34 @@
   .stat{background:#f7faf8;border:1px solid var(--line);border-radius:14px;padding:12px}
   .stat .v{font-size:24px;font-weight:800;color:var(--green);line-height:1.1}
   .stat .k{font-size:12.5px;color:var(--muted);margin-top:3px}
+  /* odds table */
+  .odds{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .od{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;
+    padding:9px 12px;border-radius:12px;background:#f7faf8;border:1px solid var(--line)}
+  .od .team{font-weight:700;font-size:14px}
+  .od .cote{font-size:13px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+  .od .prob{font-size:14px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+  .od.top{background:#e7f6ee;border-color:#bfe6d2}
+  /* market vs model */
+  .cmp{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .cmp .hd,.cmp .cr{display:grid;grid-template-columns:1fr 64px 56px auto;align-items:center;gap:8px}
+  .cmp .hd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:0 12px}
+  .cmp .hd span:nth-child(n+2){text-align:right}
+  .cr{padding:9px 12px;border-radius:12px;background:#f7faf8;border:1px solid var(--line)}
+  .cr .team{font-weight:700;font-size:14px}
+  .cr .elo{font-size:13px;font-weight:700;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+  .cr .elo small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+  .cr .mk{font-size:14px;font-weight:800;color:var(--green);text-align:right;font-variant-numeric:tabular-nums}
+  .lean{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;text-align:center}
+  .l-al{background:#eef2ef;color:#5b6776}
+  .l-un{background:#e7f6ee;color:#0b6e4f}
+  .l-ov{background:#fde8e3;color:#c2371d}
   /* host table */
   .hosts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
   .host{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
     padding:10px 12px;border-radius:12px;background:#f7faf8;border:1px solid var(--line)}
   .host .yr{font-weight:800;color:var(--green);font-size:14px}
   .host .nm{font-weight:600;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .host .nm small{display:block;color:var(--muted);font-weight:500;font-size:12px}
   .pill{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
   .p-win{background:#e7f6ee;color:#0b6e4f}
   .p-mid{background:#fdf3dd;color:#9a6b00}
@@ -79,13 +101,18 @@
   .callout .kicker{color:var(--gold)}
   .callout h2{color:#fff}
   .callout .lead{color:#cfd8e6}
-  .preds{display:flex;flex-direction:column;gap:11px;margin-top:8px}
+  .preds{display:flex;flex-direction:column;gap:13px;margin-top:8px}
   .pred{display:flex;gap:12px;align-items:flex-start}
   .pred .ic{font-size:20px;flex:0 0 auto}
   .pred b{color:var(--gold)}
   .pred span{font-size:14px;color:#e7ecf3}
-  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.6}
+  .pred .rank{font-weight:850;color:var(--gold);font-size:15px;flex:0 0 auto;width:22px}
+  .note{background:#fff8f0;border:1px solid #f4dcc0;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13px;color:#7a5b2e}
+  .note b{color:#9a6b00}
   .mini{font-size:12px;color:var(--muted);margin-top:10px}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b30;margin-right:6px;
+    box-shadow:0 0 0 0 rgba(255,59,48,.6);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.5)}70%{box-shadow:0 0 0 8px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
 </style>
 </head>
 <body>
@@ -93,68 +120,104 @@
 
   <header class="hero">
     <div class="ball">⚽️</div>
-    <h1>Coupe du Monde&nbsp;: ce que disent les chiffres</h1>
-    <p>Les 6 dernières Coupes du Monde — 384 matchs, 965 buts, analysés.</p>
-    <div class="tag">2002 → 2022 · cap sur 2026 🇺🇸🇨🇦🇲🇽</div>
+    <h1>Coupe du Monde 2026&nbsp;: pronostiquer avec la tête</h1>
+    <p>Ce que dit l'histoire (6 Mondiaux, 384 matchs) <b>vs</b> ce que dit le marché. Et où se cache la vraie value.</p>
+    <div class="tag"><span class="live"></span>En cours · 48 équipes · 🇺🇸🇨🇦🇲🇽 · maj 13 juin 2026</div>
   </header>
+
+  <!-- LE MARCHÉ -->
+  <section>
+    <div class="kicker">Commence par là</div>
+    <h2>Le marché a déjà tout dit</h2>
+    <p class="lead">Cotes vainqueur converties en probabilité réelle. <b>C'est ton point de départ, pas l'histoire&nbsp;:</b> un pronostic gagnant bat la cote, il ne répète pas une moyenne que le bookmaker connaît déjà.</p>
+    <div class="odds" id="odds"></div>
+    <div class="note">
+      <b>Le piège du «&nbsp;vig&nbsp;».</b> Additionne ces probas&nbsp;: ça dépasse <b>115%</b>. Les 15% en trop, c'est la marge du bookmaker. Tu ne paries pas contre le hasard, tu paries contre une maison qui s'est déjà servie. Toute ta value doit dépasser cette marge pour être rentable.
+    </div>
+    <p class="mini"><b>Biais favori-outsider&nbsp;:</b> le public sur-parie les gros outsiders par rêve (USA, Norvège…), ce qui les rend chers (‑EV). Les favoris légitimes sont, eux, légèrement sous-cotés. Stratégie de base&nbsp;: respecter le haut du tableau, fuir les jolies cotes du bas.</p>
+  </section>
+
+  <!-- MARCHÉ VS MODÈLE -->
+  <section>
+    <div class="kicker">Où se cache la value</div>
+    <h2>Marché vs modèle (Elo)</h2>
+    <p class="lead">Le classement Elo mesure la <b>force réelle</b> (tous matchs officiels, pondérés). Le marché mesure le <b>consensus des parieurs</b>. Quand les deux divergent, il y a peut-être value — ou un biais à comprendre.</p>
+    <div class="cmp" id="cmp"></div>
+    <div class="note">
+      <b>Lis-la avec prudence.</b> L'Elo <b>surcote les sud-américains</b> (qualifs CONMEBOL très denses → beaucoup de points) et <b>sous-cote les équipes qui jouent peu de matchs à enjeu</b>. Un écart Elo↔marché n'est donc pas une value automatique&nbsp;: c'est un <b>signal à creuser</b>, pas un ticket à jouer les yeux fermés.
+    </div>
+    <p class="mini">Lectures fortes&nbsp;: <b>Argentine</b> — Elo nº2, marché nº6&nbsp;: le marché escompte l'âge (Messi 38) et la rareté d'un doublé. <b>Allemagne</b> — marché nº7 mais Elo bien plus bas&nbsp;: prime de marque, méfiance. <b>Colombie</b> — Elo top 7 mais cote d'outsider&nbsp;: soit pépite, soit inflation CONMEBOL.</p>
+  </section>
+
+  <!-- ÉTAT DU TOURNOI -->
+  <section>
+    <div class="kicker"><span class="live"></span>Là tout de suite</div>
+    <h2>Les hôtes ont démarré fort</h2>
+    <p class="lead">Premiers résultats — et ils bousculent déjà les cotes.</p>
+    <div class="hosts" id="opening"></div>
+    <p class="mini">Réaction du marché&nbsp;: <b>USA passés de +5500 à +3500</b>, Mexique de +5500 à +5000. <b>Attention au sur-ajustement&nbsp;:</b> battre le Paraguay 4‑1 ne fait pas des USA des candidats au titre. Aucun pays hôte n'a gagné depuis la France en 1998, et 2 des 4 derniers ont sauté dès le 1ᵉʳ tour. La value sur les hôtes est sur leur <b>qualification de groupe</b>, pas sur le trophée.</p>
+  </section>
+
+  <!-- FORMAT 48 -->
+  <section>
+    <div class="kicker">Ce qui change vraiment</div>
+    <h2>48 équipes&nbsp;: les vieux repères bougent</h2>
+    <p class="lead">104 matchs (vs 64), 12 groupes de 4, repêchage des 8 meilleurs 3ᵉˢ, et un <b>tour à 32</b> inédit. Conséquences pour parier&nbsp;:</p>
+    <ul class="facts">
+      <li><span class="emo">📈</span><span><b>Plus de mismatches en poule</b> → plus de buts et de gros scores qu'avant. Les stats «&nbsp;1‑0 roi&nbsp;» ci‑dessous sont <b>basées sur 32 équipes</b> et vont probablement glisser vers le haut. Les marchés «&nbsp;<b>over</b>&nbsp;» sur les déséquilibres sont l'angle naturel.</span></li>
+      <li><span class="emo">🪜</span><span>Un <b>3ᵉ peut se qualifier</b>&nbsp;: certaines équipes joueront le nul de gestion. Méfie-toi des matchs «&nbsp;à enjeu calculé&nbsp;» de la 3ᵉ journée.</span></li>
+      <li><span class="emo">🛣️</span><span><b>Chaleur (coups d'envoi à midi), altitude (Mexico, Guadalajara) et voyages continentaux</b> → fatigue. Ça pèse sur l'intensité de fin de match&nbsp;: pertinent pour le live et les marchés de 2ᵉ période.</span></li>
+    </ul>
+  </section>
 
   <!-- SCORE PROBABLE -->
   <section>
-    <div class="kicker">Le score le plus probable</div>
-    <h2>Un match finit le plus souvent… 1&#8209;0</h2>
-    <p class="lead">Sur 384 matchs, voici les scores qui reviennent le plus (sens indifférent).</p>
+    <div class="kicker">Le classique… et son piège</div>
+    <h2>1‑0 revient le plus — mais ne le parie pas sec</h2>
+    <p class="lead">Sur 384 matchs (2002‑2022), scores les plus fréquents, sens indifférent.</p>
     <div class="bars" id="scorelines"></div>
-    <p class="mini">À retenir&nbsp;: dans <b>1 match sur 5</b>, c'est 1‑0. Les 3 scores 1‑0, 2‑1 et 2‑0 représentent <b>plus de la moitié</b> des matchs.</p>
+    <p class="mini">1 match sur 5 finit 1‑0. <b>Mais</b> le marché «&nbsp;score exact&nbsp;» est le plus margé de tous (vig souvent 30%+)&nbsp;: connaître la fréquence ne suffit pas à le rendre rentable. À 48 équipes, ces parts vont en plus baisser. Bon à savoir, mauvais à parier à l'aveugle.</p>
   </section>
 
   <!-- BUTS -->
   <section>
     <div class="kicker">Combien de buts ?</div>
-    <h2>2,5 buts par match… et ça monte</h2>
-    <div class="big"><span class="num">2,51</span><span class="lab">buts par match en moyenne</span></div>
+    <h2>2,5 buts/match… et la tendance monte</h2>
+    <div class="big"><span class="num">2,51</span><span class="lab">buts/match en moyenne (2002‑2022)</span></div>
     <div class="bars" id="goalsByYear"></div>
     <div class="grid">
       <div class="stat"><div class="v">46%</div><div class="k">des matchs : les 2 équipes marquent</div></div>
-      <div class="stat"><div class="v">8%</div><div class="k">finissent 0‑0 (32 matchs)</div></div>
+      <div class="stat"><div class="v">8%</div><div class="k">finissent 0‑0</div></div>
     </div>
-    <p class="mini">Le foot devient plus offensif&nbsp;: les 3 derniers Mondiaux (2014, 2018, 2022) sont les plus prolifiques.</p>
+    <p class="mini">Les 3 derniers Mondiaux sont les plus prolifiques. Avec l'arrivée d'équipes plus faibles en 2026, l'angle <b>«&nbsp;over 2,5&nbsp;»</b> sur les gros écarts de niveau est cohérent — mais vérifie qu'il n'est pas déjà sur-coté par le book.</p>
   </section>
 
   <!-- QUAND MARQUE-T-ON -->
   <section>
     <div class="kicker">Quand tombent les buts ?</div>
-    <h2>La 2ᵉ mi‑temps fait mal</h2>
+    <h2>La 2ᵉ mi‑temps décide</h2>
     <p class="lead">Répartition des 965 buts selon la minute.</p>
     <div class="bars" id="minutes"></div>
-    <p class="mini">Le pic est juste après la pause (45‑60ᵉ). Et gare à la fin&nbsp;: près de <b>1 but sur 5</b> tombe dans le dernier quart d'heure ou en prolongation.</p>
-  </section>
-
-  <!-- HÔTE -->
-  <section>
-    <div class="kicker">L'avantage du pays hôte</div>
-    <h2>Recevoir aide… mais ne suffit plus</h2>
-    <p class="lead">Parcours du pays organisateur, Mondial par Mondial.</p>
-    <div class="hosts" id="hosts"></div>
-    <p class="mini"><b>Aucun pays hôte n'a gagné depuis la France en 1998.</b> Et 2 des 4 derniers (Afrique du Sud 2010, Qatar 2022) ont été éliminés dès le 1ᵉʳ tour. Le Qatar a même perdu ses 3 matchs&nbsp;: pire hôte de l'histoire.</p>
+    <p class="mini">Pic juste après la pause (46‑60ᵉ), et près d'<b>1 but sur 5</b> dans le dernier quart d'heure + prolongation. Angle concret&nbsp;: marchés <b>live de 2ᵉ période</b> («&nbsp;but après la 75ᵉ&nbsp;», «&nbsp;over 0,5 but 2ᵉ MT&nbsp;»), surtout quand la fatigue chaleur/voyage s'installe.</p>
   </section>
 
   <!-- TIRS AU BUT -->
   <section>
-    <div class="kicker">La loterie des tirs au but</div>
-    <h2>1 match couperet sur 5 va aux penalties</h2>
+    <div class="kicker">La loterie des pénos</div>
+    <h2>1 match couperet sur 5 va aux tirs au but</h2>
     <div class="grid">
-      <div class="stat"><div class="v">21</div><div class="k">séances de tirs au but en 6 Mondiaux</div></div>
+      <div class="stat"><div class="v">21</div><div class="k">séances en 6 Mondiaux</div></div>
       <div class="stat"><div class="v">22%</div><div class="k">des matchs à élimination directe</div></div>
     </div>
-    <p class="mini">2 des 6 dernières finales se sont jouées aux tirs au but (2006 et 2022). En phase finale, mieux vaut savoir tirer un penalty.</p>
+    <p class="mini">2 des 6 dernières finales se sont jouées aux pénos (2006, 2022). En knockout, un outsider solide a une vraie chance d'atteindre la séance&nbsp;: le <b>«&nbsp;draw no bet&nbsp;»</b> ou le temps réglementaire valent souvent mieux que le vainqueur sec.</p>
   </section>
 
   <!-- BUTEURS -->
   <section>
-    <div class="kicker">Les artilleurs</div>
-    <h2>Meilleurs buteurs depuis 2002</h2>
+    <div class="kicker">Le pari «&nbsp;meilleur buteur&nbsp;»</div>
+    <h2>Qui finit Soulier d'Or ?</h2>
     <div class="scorers" id="scorers"></div>
-    <p class="mini">Miroslav Klose détient le record absolu de buts en Coupe du Monde (16). 86 buts sur 965 ont été marqués sur penalty (9%).</p>
+    <p class="mini">Record absolu&nbsp;: Klose, 16 buts (chiffres «&nbsp;depuis 2002&nbsp;»&nbsp;; Ronaldo R9 en a 15 au total). 9% des buts sont des pénos. Pour 2026, le marché Soulier d'Or favorise les tireurs de pénos d'équipes qui vont loin&nbsp;: <b>Mbappé, Yamal, Haaland (si la Norvège avance), Kane</b>. Cible un attaquant d'un <b>prétendant</b>, pas d'un outsider qui sortira tôt.</p>
   </section>
 
   <!-- FUN FACTS -->
@@ -162,35 +225,60 @@
     <div class="kicker">À sortir à table</div>
     <h2>Le saviez-vous&nbsp;?</h2>
     <ul class="facts">
-      <li><span class="emo">💥</span><span>La plus grosse claque&nbsp;: <b>Allemagne 8‑0 Arabie Saoudite</b> (2002). Suivie du <b>Brésil 1‑7 Allemagne</b> en demi-finale chez eux (2014).</span></li>
-      <li><span class="emo">🌍</span><span>Sur 6 titres, <b>l'Europe en a pris 4</b> (Italie, Espagne, Allemagne, France) et l'Amérique du Sud 2 (Brésil, Argentine).</span></li>
-      <li><span class="emo">🥅</span><span>Dans <b>54% des matchs</b>, au moins une équipe garde sa cage inviolée.</span></li>
-      <li><span class="emo">😅</span><span><b>28 buts contre son camp</b> en 6 Mondiaux — la malchance fait partie du jeu.</span></li>
+      <li><span class="emo">💥</span><span>Plus grosse claque&nbsp;: <b>Allemagne 8‑0 Arabie Saoudite</b> (2002), puis <b>Brésil 1‑7 Allemagne</b> en demie chez eux (2014).</span></li>
+      <li><span class="emo">🌍</span><span>Sur 6 titres&nbsp;: <b>4 pour l'Europe</b> (Italie, Espagne, Allemagne, France), 2 pour l'Amérique du Sud (Brésil, Argentine). <b>Jamais</b> un vainqueur hors de ces deux continents.</span></li>
+      <li><span class="emo">🔁</span><span>Tenant du titre&nbsp;: l'Argentine (Messi, 38 ans) part à +950. Seuls l'Italie (30s) et le Brésil (58‑62) ont conservé le trophée — l'histoire est contre elle.</span></li>
+      <li><span class="emo">🥅</span><span>Dans <b>54% des matchs</b>, au moins une équipe garde sa cage inviolée — d'où l'intérêt des marchés «&nbsp;clean sheet&nbsp;».</span></li>
     </ul>
   </section>
 
-  <!-- PREDICTIONS 2026 -->
+  <!-- RECOMMANDATIONS -->
   <section class="callout">
-    <div class="kicker">Pour parier en 2026</div>
-    <h2>Ce que l'histoire suggère</h2>
-    <p class="lead">3 pays hôtes, 48 équipes, 104 matchs — du jamais vu. Mais les tendances tiennent&nbsp;:</p>
+    <div class="kicker">Mon plan, classé</div>
+    <h2>Comment je parierais 2026</h2>
+    <p class="lead">Opinion, pas vérité révélée. Ancrée marché + format. La règle d'or&nbsp;: ne parie que quand <b>ta</b> proba dépasse la proba implicite de la cote.</p>
     <div class="preds">
-      <div class="pred"><span class="ic">🎯</span><span>Pour un match au hasard, parie <b>1‑0</b> ou <b>2‑1</b>&nbsp;: c'est le plus probable.</span></div>
-      <div class="pred"><span class="ic">🏠</span><span>Ne mise pas tout sur les hôtes (USA/Canada/Mexique)&nbsp;: <b>aucun n'a gagné depuis 28 ans</b>.</span></div>
-      <div class="pred"><span class="ic">🌎</span><span>Le vainqueur sortira presque sûrement <b>d'Europe ou d'Amérique du Sud</b>.</span></div>
-      <div class="pred"><span class="ic">⏱️</span><span>Reste devant ta télé jusqu'au bout&nbsp;: <b>la 2ᵉ mi‑temps décide tout</b>.</span></div>
+      <div class="pred"><span class="rank">1</span><span><b>Respecte le haut, fuis le bas.</b> Le vainqueur sortira quasi sûrement d'Europe/Amérique du Sud (Espagne, France, Angleterre, Brésil, Argentine). Les cotes alléchantes des outsiders (USA, Norvège…) sont gonflées par le rêve&nbsp;: ‑EV.</span></div>
+      <div class="pred"><span class="rank">2</span><span><b>La value est dans les marchés de groupe</b>, pas dans le score exact. Qualification des favoris, «&nbsp;over&nbsp;» sur les mismatches, hôtes pour sortir des poules.</span></div>
+      <div class="pred"><span class="rank">3</span><span><b>En knockout, joue le temps réglementaire / draw no bet.</b> 22% des matchs couperets vont aux pénos&nbsp;: un outsider solide protège mieux la mise.</span></div>
+      <div class="pred"><span class="rank">4</span><span><b>Live&nbsp;: la 2ᵉ mi‑temps et les fins de match.</b> Chaleur + voyages = fatigue = buts tardifs. Reste devant ta télé jusqu'au bout.</span></div>
+      <div class="pred"><span class="rank">5</span><span><b>Discipline de mise.</b> Mises fixes et petites (1‑2% de bankroll), pas de «&nbsp;se refaire&nbsp;». Le seul edge durable, c'est la patience.</span></div>
     </div>
   </section>
 
   <footer>
-    Données&nbsp;: tous les matchs des Coupes du Monde 2002–2022 (jeu de données ouvert martj42/international_results).<br>
-    Fait maison 💚 — partage-le à la famille !
+    Histoire&nbsp;: Mondiaux 2002‑2022 (jeu de données martj42/international_results).<br>
+    Cotes &amp; résultats&nbsp;: marché (FOX Sports / books US), 12‑13 juin 2026 — <b>volatils, à revérifier en live</b>.<br>
+    Aucune garantie&nbsp;: parier comporte un risque. Ceci est une analyse, pas un système gagnant. Fait maison 💚
   </footer>
 
 </div>
 
 <script>
 const DATA = {
+  odds:[
+    {t:"Espagne 🇪🇸",c:"+460",p:17.9,top:1},{t:"France 🇫🇷",c:"+470",p:17.5,top:1},
+    {t:"Angleterre 🏴",c:"+750",p:11.8},{t:"Portugal 🇵🇹",c:"+800",p:11.1},
+    {t:"Brésil 🇧🇷",c:"+900",p:10.0},{t:"Argentine 🇦🇷",c:"+950",p:9.5},
+    {t:"Allemagne 🇩🇪",c:"+1300",p:7.1},{t:"Pays-Bas 🇳🇱",c:"+1700",p:5.6},
+    {t:"Belgique 🇧🇪",c:"+2200",p:4.3},{t:"USA 🇺🇸",c:"+3500",p:2.8},{t:"Mexique 🇲🇽",c:"+5000",p:2.0}
+  ],
+  cmp:[
+    {t:"Espagne 🇪🇸",elo:2157,er:1,mk:17.9,lean:"Aligné",cls:"l-al"},
+    {t:"Argentine 🇦🇷",elo:2115,er:2,mk:9.5,lean:"Sous-coté ?",cls:"l-un"},
+    {t:"France 🇫🇷",elo:2063,er:3,mk:17.5,lean:"Aligné",cls:"l-al"},
+    {t:"Angleterre 🏴",elo:2024,er:4,mk:11.8,lean:"Aligné",cls:"l-al"},
+    {t:"Brésil 🇧🇷",elo:1991,er:5,mk:10.0,lean:"Aligné",cls:"l-al"},
+    {t:"Portugal 🇵🇹",elo:1989,er:6,mk:11.1,lean:"Surcoté ?",cls:"l-ov"},
+    {t:"Colombie 🇨🇴",elo:1982,er:7,mk:2.8,lean:"Sous-coté ?",cls:"l-un"},
+    {t:"Allemagne 🇩🇪",elo:1905,er:12,mk:7.1,lean:"Surcoté ?",cls:"l-ov"}
+  ],
+  opening:[
+    {y:"D",nm:"USA 4‑1 Paraguay",res:"Hôte ✓",cls:"p-win"},
+    {y:"A",nm:"Mexique 2‑0 Afrique du Sud",res:"Hôte ✓",cls:"p-win"},
+    {y:"B",nm:"Canada 1‑1 Bosnie",res:"Hôte =",cls:"p-mid"},
+    {y:"A",nm:"Corée du Sud 2‑1 Tchéquie",res:"Surprise",cls:"p-mid"}
+  ],
   scorelines:[
     {score:"1‑0",pct:21.4},{score:"2‑1",pct:17.2},{score:"2‑0",pct:14.3},
     {score:"1‑1",pct:9.9},{score:"0‑0",pct:8.3},{score:"3‑0",pct:6.2},
@@ -204,20 +292,10 @@ const DATA = {
     {b:"0‑15",v:109},{b:"16‑30",v:115},{b:"31‑45",v:129},{b:"46‑60",v:168},
     {b:"61‑75",v:157},{b:"76‑90",v:164},{b:"90+",v:79},{b:"Prol.",v:16}
   ],
-  hosts:[
-    {y:"2002",nm:"Corée du Sud",res:"Demi-finale",cls:"p-win"},
-    {y:"2002",nm:"Japon",res:"8ᵉ de finale",cls:"p-mid"},
-    {y:"2006",nm:"Allemagne",res:"3ᵉ place",cls:"p-win"},
-    {y:"2010",nm:"Afrique du Sud",res:"1ᵉʳ tour",cls:"p-out"},
-    {y:"2014",nm:"Brésil",res:"4ᵉ place",cls:"p-win"},
-    {y:"2018",nm:"Russie",res:"Quart de finale",cls:"p-mid"},
-    {y:"2022",nm:"Qatar",res:"1ᵉʳ tour · 0 pt",cls:"p-out"}
-  ],
   scorers:[
     {n:"Miroslav Klose 🇩🇪",g:16},{n:"Lionel Messi 🇦🇷",g:13},
-    {n:"Kylian Mbappé 🇫🇷",g:12},{n:"Ronaldo 🇧🇷",g:11},
-    {n:"Thomas Müller 🇩🇪",g:10},{n:"David Villa 🇪🇸",g:9},
-    {n:"Cristiano Ronaldo 🇵🇹",g:8},{n:"Neymar 🇧🇷",g:8}
+    {n:"Kylian Mbappé 🇫🇷",g:12},{n:"Ronaldo R9 🇧🇷",g:11},
+    {n:"Thomas Müller 🇩🇪",g:10},{n:"David Villa 🇪🇸",g:9}
   ]
 };
 
@@ -235,6 +313,26 @@ function bar(host, items, opts){
   });
 }
 
+// odds table
+const oddsEl=document.getElementById('odds');
+DATA.odds.forEach(o=>{
+  const d=document.createElement('div');d.className='od'+(o.top?' top':'');
+  d.innerHTML=`<div class="team">${o.t}</div><div class="cote">${o.c}</div><div class="prob">${o.p.toFixed(1)}%</div>`;
+  oddsEl.appendChild(d);
+});
+
+// market vs model
+const cmpEl=document.getElementById('cmp');
+cmpEl.innerHTML='<div class="hd"><span>Équipe</span><span>Elo</span><span>Marché</span><span></span></div>';
+DATA.cmp.forEach(c=>{
+  const d=document.createElement('div');d.className='cr';
+  d.innerHTML=`<div class="team">${c.t}</div>
+    <div class="elo">${c.elo}<small>nº${c.er}</small></div>
+    <div class="mk">${c.mk.toFixed(1)}%</div>
+    <div class="lean ${c.cls}">${c.lean}</div>`;
+  cmpEl.appendChild(d);
+});
+
 bar('scorelines', DATA.scorelines, {
   val:d=>d.pct, label:d=>d.score, show:d=>d.pct.toFixed(1)+'%',
   hi:(d,i)=>i===0
@@ -248,14 +346,14 @@ bar('minutes', DATA.minutes, {
   hi:d=>d.b==="46‑60"
 });
 
-// hosts
-const hostsEl=document.getElementById('hosts');
-DATA.hosts.forEach(h=>{
+// opening results
+const opEl=document.getElementById('opening');
+DATA.opening.forEach(h=>{
   const d=document.createElement('div');d.className='host';
   d.innerHTML=`<div class="yr">${h.y}</div>
     <div class="nm">${h.nm}</div>
     <div class="pill ${h.cls}">${h.res}</div>`;
-  hostsEl.appendChild(d);
+  opEl.appendChild(d);
 });
 
 // scorers
