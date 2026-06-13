@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e4f">
+<title>Coupe du Monde — ce que disent les chiffres</title>
+<style>
+  :root{
+    --green:#0b6e4f; --green2:#14a06f; --ink:#0e1726; --muted:#5b6776;
+    --bg:#f4f7f5; --card:#ffffff; --line:#e6ebe8; --accent:#ff5a3c; --gold:#f4b740;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{overflow-x:hidden;max-width:100%}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
+  header.hero{
+    background:linear-gradient(135deg,var(--green),var(--green2));
+    color:#fff;border-radius:0 0 28px 28px;padding:30px 20px 26px;margin:0 -16px 20px;
+    text-align:center;box-shadow:0 8px 24px rgba(11,110,79,.25);
+  }
+  .hero .ball{font-size:42px;line-height:1}
+  .hero h1{font-size:25px;margin:8px 0 6px;font-weight:800;letter-spacing:-.3px}
+  .hero p{margin:0;opacity:.92;font-size:14.5px}
+  .hero .tag{display:inline-block;margin-top:12px;background:rgba(255,255,255,.18);
+    padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:600}
+  section{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:18px 16px;margin:14px 0;box-shadow:0 2px 10px rgba(14,23,38,.04);
+  }
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--green2)}
+  h2{font-size:19px;margin:4px 0 4px;letter-spacing:-.2px}
+  .lead{color:var(--muted);font-size:14px;margin:6px 0 14px}
+  .big{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px}
+  .big .num{font-size:46px;font-weight:850;color:var(--green);letter-spacing:-1px;line-height:1}
+  .big .lab{font-size:14px;color:var(--muted);font-weight:600}
+  /* bar chart */
+  .bars{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+  .row{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:10px}
+  .row .name{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+  .track{background:#eef2ef;border-radius:8px;height:22px;overflow:hidden;position:relative}
+  .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--green2),var(--green));
+    width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .row .pct{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+  .row.hi .name{color:var(--accent)}
+  .row.hi .fill{background:linear-gradient(90deg,#ff7a5c,var(--accent))}
+  /* stat grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .stat{background:#f7faf8;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .stat .v{font-size:24px;font-weight:800;color:var(--green);line-height:1.1}
+  .stat .k{font-size:12.5px;color:var(--muted);margin-top:3px}
+  /* host table */
+  .hosts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .host{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
+    padding:10px 12px;border-radius:12px;background:#f7faf8;border:1px solid var(--line)}
+  .host .yr{font-weight:800;color:var(--green);font-size:14px}
+  .host .nm{font-weight:600;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .host .nm small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+  .pill{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .p-win{background:#e7f6ee;color:#0b6e4f}
+  .p-mid{background:#fdf3dd;color:#9a6b00}
+  .p-out{background:#fde8e3;color:#c2371d}
+  ul.facts{list-style:none;padding:0;margin:6px 0 0}
+  ul.facts li{padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px;display:flex;gap:10px}
+  ul.facts li:last-child{border:0}
+  ul.facts .emo{font-size:18px;flex:0 0 auto}
+  .scorers{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+  .sc{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;font-size:14px}
+  .sc .rk{font-weight:800;color:var(--muted);text-align:center}
+  .sc .nm{font-weight:600}
+  .sc .g{font-weight:800;color:var(--green)}
+  .sc.gold .rk{color:var(--gold)}
+  .callout{background:linear-gradient(135deg,#0e1726,#1b2a44);color:#fff;border:0}
+  .callout .kicker{color:var(--gold)}
+  .callout h2{color:#fff}
+  .callout .lead{color:#cfd8e6}
+  .preds{display:flex;flex-direction:column;gap:11px;margin-top:8px}
+  .pred{display:flex;gap:12px;align-items:flex-start}
+  .pred .ic{font-size:20px;flex:0 0 auto}
+  .pred b{color:var(--gold)}
+  .pred span{font-size:14px;color:#e7ecf3}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.6}
+  .mini{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="ball">⚽️</div>
+    <h1>Coupe du Monde&nbsp;: ce que disent les chiffres</h1>
+    <p>Les 6 dernières Coupes du Monde — 384 matchs, 965 buts, analysés.</p>
+    <div class="tag">2002 → 2022 · cap sur 2026 🇺🇸🇨🇦🇲🇽</div>
+  </header>
+
+  <!-- SCORE PROBABLE -->
+  <section>
+    <div class="kicker">Le score le plus probable</div>
+    <h2>Un match finit le plus souvent… 1&#8209;0</h2>
+    <p class="lead">Sur 384 matchs, voici les scores qui reviennent le plus (sens indifférent).</p>
+    <div class="bars" id="scorelines"></div>
+    <p class="mini">À retenir&nbsp;: dans <b>1 match sur 5</b>, c'est 1‑0. Les 3 scores 1‑0, 2‑1 et 2‑0 représentent <b>plus de la moitié</b> des matchs.</p>
+  </section>
+
+  <!-- BUTS -->
+  <section>
+    <div class="kicker">Combien de buts ?</div>
+    <h2>2,5 buts par match… et ça monte</h2>
+    <div class="big"><span class="num">2,51</span><span class="lab">buts par match en moyenne</span></div>
+    <div class="bars" id="goalsByYear"></div>
+    <div class="grid">
+      <div class="stat"><div class="v">46%</div><div class="k">des matchs : les 2 équipes marquent</div></div>
+      <div class="stat"><div class="v">8%</div><div class="k">finissent 0‑0 (32 matchs)</div></div>
+    </div>
+    <p class="mini">Le foot devient plus offensif&nbsp;: les 3 derniers Mondiaux (2014, 2018, 2022) sont les plus prolifiques.</p>
+  </section>
+
+  <!-- QUAND MARQUE-T-ON -->
+  <section>
+    <div class="kicker">Quand tombent les buts ?</div>
+    <h2>La 2ᵉ mi‑temps fait mal</h2>
+    <p class="lead">Répartition des 965 buts selon la minute.</p>
+    <div class="bars" id="minutes"></div>
+    <p class="mini">Le pic est juste après la pause (45‑60ᵉ). Et gare à la fin&nbsp;: près de <b>1 but sur 5</b> tombe dans le dernier quart d'heure ou en prolongation.</p>
+  </section>
+
+  <!-- HÔTE -->
+  <section>
+    <div class="kicker">L'avantage du pays hôte</div>
+    <h2>Recevoir aide… mais ne suffit plus</h2>
+    <p class="lead">Parcours du pays organisateur, Mondial par Mondial.</p>
+    <div class="hosts" id="hosts"></div>
+    <p class="mini"><b>Aucun pays hôte n'a gagné depuis la France en 1998.</b> Et 2 des 4 derniers (Afrique du Sud 2010, Qatar 2022) ont été éliminés dès le 1ᵉʳ tour. Le Qatar a même perdu ses 3 matchs&nbsp;: pire hôte de l'histoire.</p>
+  </section>
+
+  <!-- TIRS AU BUT -->
+  <section>
+    <div class="kicker">La loterie des tirs au but</div>
+    <h2>1 match couperet sur 5 va aux penalties</h2>
+    <div class="grid">
+      <div class="stat"><div class="v">21</div><div class="k">séances de tirs au but en 6 Mondiaux</div></div>
+      <div class="stat"><div class="v">22%</div><div class="k">des matchs à élimination directe</div></div>
+    </div>
+    <p class="mini">2 des 6 dernières finales se sont jouées aux tirs au but (2006 et 2022). En phase finale, mieux vaut savoir tirer un penalty.</p>
+  </section>
+
+  <!-- BUTEURS -->
+  <section>
+    <div class="kicker">Les artilleurs</div>
+    <h2>Meilleurs buteurs depuis 2002</h2>
+    <div class="scorers" id="scorers"></div>
+    <p class="mini">Miroslav Klose détient le record absolu de buts en Coupe du Monde (16). 86 buts sur 965 ont été marqués sur penalty (9%).</p>
+  </section>
+
+  <!-- FUN FACTS -->
+  <section>
+    <div class="kicker">À sortir à table</div>
+    <h2>Le saviez-vous&nbsp;?</h2>
+    <ul class="facts">
+      <li><span class="emo">💥</span><span>La plus grosse claque&nbsp;: <b>Allemagne 8‑0 Arabie Saoudite</b> (2002). Suivie du <b>Brésil 1‑7 Allemagne</b> en demi-finale chez eux (2014).</span></li>
+      <li><span class="emo">🌍</span><span>Sur 6 titres, <b>l'Europe en a pris 4</b> (Italie, Espagne, Allemagne, France) et l'Amérique du Sud 2 (Brésil, Argentine).</span></li>
+      <li><span class="emo">🥅</span><span>Dans <b>54% des matchs</b>, au moins une équipe garde sa cage inviolée.</span></li>
+      <li><span class="emo">😅</span><span><b>28 buts contre son camp</b> en 6 Mondiaux — la malchance fait partie du jeu.</span></li>
+    </ul>
+  </section>
+
+  <!-- PREDICTIONS 2026 -->
+  <section class="callout">
+    <div class="kicker">Pour parier en 2026</div>
+    <h2>Ce que l'histoire suggère</h2>
+    <p class="lead">3 pays hôtes, 48 équipes, 104 matchs — du jamais vu. Mais les tendances tiennent&nbsp;:</p>
+    <div class="preds">
+      <div class="pred"><span class="ic">🎯</span><span>Pour un match au hasard, parie <b>1‑0</b> ou <b>2‑1</b>&nbsp;: c'est le plus probable.</span></div>
+      <div class="pred"><span class="ic">🏠</span><span>Ne mise pas tout sur les hôtes (USA/Canada/Mexique)&nbsp;: <b>aucun n'a gagné depuis 28 ans</b>.</span></div>
+      <div class="pred"><span class="ic">🌎</span><span>Le vainqueur sortira presque sûrement <b>d'Europe ou d'Amérique du Sud</b>.</span></div>
+      <div class="pred"><span class="ic">⏱️</span><span>Reste devant ta télé jusqu'au bout&nbsp;: <b>la 2ᵉ mi‑temps décide tout</b>.</span></div>
+    </div>
+  </section>
+
+  <footer>
+    Données&nbsp;: tous les matchs des Coupes du Monde 2002–2022 (jeu de données ouvert martj42/international_results).<br>
+    Fait maison 💚 — partage-le à la famille !
+  </footer>
+
+</div>
+
+<script>
+const DATA = {
+  scorelines:[
+    {score:"1‑0",pct:21.4},{score:"2‑1",pct:17.2},{score:"2‑0",pct:14.3},
+    {score:"1‑1",pct:9.9},{score:"0‑0",pct:8.3},{score:"3‑0",pct:6.2},
+    {score:"3‑1",pct:5.5},{score:"2‑2",pct:3.6},{score:"3‑2",pct:3.6}
+  ],
+  goalsByYear:[
+    {y:"2002",v:2.52},{y:"2006",v:2.30},{y:"2010",v:2.27},
+    {y:"2014",v:2.67},{y:"2018",v:2.64},{y:"2022",v:2.69}
+  ],
+  minutes:[
+    {b:"0‑15",v:109},{b:"16‑30",v:115},{b:"31‑45",v:129},{b:"46‑60",v:168},
+    {b:"61‑75",v:157},{b:"76‑90",v:164},{b:"90+",v:79},{b:"Prol.",v:16}
+  ],
+  hosts:[
+    {y:"2002",nm:"Corée du Sud",res:"Demi-finale",cls:"p-win"},
+    {y:"2002",nm:"Japon",res:"8ᵉ de finale",cls:"p-mid"},
+    {y:"2006",nm:"Allemagne",res:"3ᵉ place",cls:"p-win"},
+    {y:"2010",nm:"Afrique du Sud",res:"1ᵉʳ tour",cls:"p-out"},
+    {y:"2014",nm:"Brésil",res:"4ᵉ place",cls:"p-win"},
+    {y:"2018",nm:"Russie",res:"Quart de finale",cls:"p-mid"},
+    {y:"2022",nm:"Qatar",res:"1ᵉʳ tour · 0 pt",cls:"p-out"}
+  ],
+  scorers:[
+    {n:"Miroslav Klose 🇩🇪",g:16},{n:"Lionel Messi 🇦🇷",g:13},
+    {n:"Kylian Mbappé 🇫🇷",g:12},{n:"Ronaldo 🇧🇷",g:11},
+    {n:"Thomas Müller 🇩🇪",g:10},{n:"David Villa 🇪🇸",g:9},
+    {n:"Cristiano Ronaldo 🇵🇹",g:8},{n:"Neymar 🇧🇷",g:8}
+  ]
+};
+
+function bar(host, items, opts){
+  const max = Math.max(...items.map(opts.val));
+  const el = document.getElementById(host);
+  items.forEach((it,i)=>{
+    const w = (opts.val(it)/max*100);
+    const row=document.createElement('div');
+    row.className='row'+(opts.hi&&opts.hi(it,i)?' hi':'');
+    row.innerHTML=`<div class="name">${opts.label(it)}</div>
+      <div class="track"><div class="fill" data-w="${w}"></div></div>
+      <div class="pct">${opts.show(it)}</div>`;
+    el.appendChild(row);
+  });
+}
+
+bar('scorelines', DATA.scorelines, {
+  val:d=>d.pct, label:d=>d.score, show:d=>d.pct.toFixed(1)+'%',
+  hi:(d,i)=>i===0
+});
+bar('goalsByYear', DATA.goalsByYear, {
+  val:d=>d.v, label:d=>d.y, show:d=>d.v.toFixed(2),
+  hi:d=>d.y==="2022"
+});
+bar('minutes', DATA.minutes, {
+  val:d=>d.v, label:d=>d.b, show:d=>d.v,
+  hi:d=>d.b==="46‑60"
+});
+
+// hosts
+const hostsEl=document.getElementById('hosts');
+DATA.hosts.forEach(h=>{
+  const d=document.createElement('div');d.className='host';
+  d.innerHTML=`<div class="yr">${h.y}</div>
+    <div class="nm">${h.nm}</div>
+    <div class="pill ${h.cls}">${h.res}</div>`;
+  hostsEl.appendChild(d);
+});
+
+// scorers
+const scEl=document.getElementById('scorers');
+DATA.scorers.forEach((s,i)=>{
+  const d=document.createElement('div');d.className='sc'+(i===0?' gold':'');
+  d.innerHTML=`<div class="rk">${i+1}</div><div class="nm">${s.n}</div><div class="g">${s.g} ⚽</div>`;
+  scEl.appendChild(d);
+});
+
+// animate bars when visible
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:.2});
+document.querySelectorAll('.bars').forEach(b=>io.observe(b));
+</script>
+</body>
+</html>
